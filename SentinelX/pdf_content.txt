@@ -1,0 +1,397 @@
+SentinelX
+An Explainable Dual-Core AI Platform for Real-Time Detection of Individual
+and Distributed Cyberattacks in Smart IoT Environments
+Final Year Project Report
+2026
+Contents
+1. Project Overview 3
+2. The Problem SentinelX Solves 4
+3. Our Proposed Solution 5
+4. Objectives 6
+5. Targeted Attacks and Domain Focus 7
+5.1 Domain: Smart Home / IoT Environments . . . . . . . . . . . . . . . . . 7
+5.2 Real-Time Monitoring Approach . . . . . . . . . . . . . . . . . . . . . . . 7
+6. System Architecture 9
+7. Dual-Core Engine Details 10
+7.1 Engine A — Network / Distributed Attack Engine (CNN-LSTM) . . . . . . . 10
+7.2 Engine B — Malware / Device Behavior Engine (Graph Neural Network) . .10
+7.3 Why T wo Engines Instead of One . . . . . . . . . . . . . . . . . . . . . . 10
+8. Role of LIME and SHAP in SentinelX 11
+8.1 SHAP (SHapley Additive exPlanations) . . . . . . . . . . . . . . . . . . . 11
+8.2 LIME (Local Interpretable Model-Agnostic Explanations) . . . . . . . . . . 11
+8.3 Why Both, Not Just One . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+9. Methodology 12
+10. End-to-End Workflow 13
+11. Technology Stack 14
+12. Dashboard Structure 15
+13. Future Scope 16
+1
+14. Applications in the Real World 17
+15. Impact 18
+16. Summary 19
+2
+1. Project Overview
+SentinelX is an explainable, dual-engine artificial intelligence platform designed to
+detect and explain both individual device-level attacks (malware compromising
+a single IoT device) and distributed network-level attacks (botnet-driven DDoS
+traffic across a smart environment), in near real time, with every verdict backed by a
+validated, human-readable explanation.
+The system is built around two specialized deep learning engines — a CNN-LSTM net-
+work intrusion engine and a Graph Neural Network (GNN) malware/behavior
+engine — unified under a shared explainability layer built on SHAP ,LIME , and GN-
+NExplainer , and delivered as a complete full-stack web application rather than a re-
+search notebook.
+3
+2. The Problem SentinelX Solves
+1.Smart home and IoT environments are increasingly targeted — a single
+compromised device (a smart camera, a hub, a sensor) can silently become part
+of a botnet used to launch distributed attacks against other systems (the real-
+world 2016 Mirai botnet attack is the canonical example of exactly this pattern).
+2.AI-based detectors are accurate but unexplainable — deep learning intru-
+sion/malware detectors achieve strong accuracy, but present verdicts as black-
+box output, giving no insight into whya device or traffic pattern was flagged.
+3.Existing explainable-AI security research is fragmented — prior work typi-
+cally applies a single XAI method to a single model type on a single kind of data
+(either network traffic ordevice behavior, rarely both).
+4.Generated explanations are rarely validated — most systems show
+SHAP/LIME output without ever confirming that the highlighted features actually
+drive the model’s decision, meaning the “explanation” itself could be misleading.
+5.Few solutions are deployable — most academic explainable-IDS work stops
+at offline evaluation in a notebook, with no live dashboard, real-time pipeline, or
+analyst-usable interface.
+In short: current tools cannot answer “is my smart home safe right now, and
+if not, why should I believe the alert?” in a way that is both accurate and
+trustworthy.
+4
+3. Our Proposed Solution
+SentinelX addresses this gap through a dual-core detection architecture with a
+validated explainability layer :
+1.ANetwork/Distributed Attack Engine (CNN-LSTM) continuously analyzes IoT
+network traffic to detect distributed attacks such as DDoS, port scanning, and
+botnet command-and-control traffic.
+2.AMalware/Device Behavior Engine (Graph Neural Network) analyzes the se-
+quence of actions (API/process calls) taken by software running on individual de-
+vices, to detect that a specific device has been individually compromised.
+3.Every verdict from either engine is passed through SHAP andLIME for feature-
+level explanation, and (for the malware engine) through GNNExplainer for
+graph/subgraph-level explanation.
+4.Aperturbation-based Trust Validator automatically stress-tests every expla-
+nation by altering the highlighted important features and re-running inference —
+producing a Trust Score that tells the analyst how much to believe the explana-
+tion, not just the prediction.
+5.All of this is delivered through a real-time, WebSocket-driven dashboard , so
+an analyst (or a household user, in a simplified view) can watch live detections,
+review explanations, and export incident reports.
+5
+4. Objectives
+1.Design and implement a dual-core detection system capable of identify-
+ing both distributed network-level attacks (via CNN-LSTM on IoT/network traffic
+data) and individual device-level malware behavior (via GNN on API/process call
+sequence data), targeting >95% accuracy and <3% false positive rate on
+benchmark datasets.
+2.Integrate and validate multi-method explainability — generate expla-
+nations using SHAP and LIME for both engines and GNNExplainer for the
+malware engine, and confirm the reliability of every explanation using an original
+perturbation-based Trust Score mechanism.
+3.Enable near real-time monitoring through a streaming ingestion pipeline (sim-
+ulated live IoT traffic/device logs), in-memory model inference for low-latency ver-
+dicts, and asynchronous explanation generation pushed live to the dashboard via
+WebSocket.
+4.Deliver a complete, deployable full-stack application (React + FastAPI +
+PostgreSQL, containerized with Docker) that allows an analyst to monitor, investi-
+gate, validate, and report on detected threats — demonstrating that explainable
+dual-domain threat detection can be built and operated using entirely free and
+open-source technology.
+6
+5. Targeted Attacks and Domain Focus
+5.1 Domain: Smart Home / IoT Environments
+SentinelX is scoped around smart home and consumer IoT environments (smart
+cameras, hubs, sensors, connected appliances) — a domain that naturally requires
+covering both individual and distributed attack types within a single, coherent real-
+world narrative:
+Attack Category Description Detected By
+Individual / Host-Level
+AttacksA single IoT device is
+compromised by malware
+(e.g., a hijacked smart
+camera running
+unauthorized code,
+credential theft,
+unauthorized firmware
+behavior)Malware/Behavior Engine
+(GNN)
+Distributed /
+Network-Level AttacksMultiple compromised
+devices act together to
+flood a target with traffic
+(DDoS), scan the network
+for further vulnerable
+devices (Probe), or
+communicate with a
+botnet controllerNetwork Engine
+(CNN-LSTM)
+This mirrors real documented incidents (e.g., Mirai-class IoT botnets), giving the
+project’s domain choice real-world grounding rather than an arbitrary generic
+“network attacks” framing.
+5.2 Real-Time Monitoring Approach
+“Real-time” in SentinelX means a near-real-time streaming inference pipeline ,
+not a live production network tap (which is outside the scope of a student project
+without real deployed infrastructure). Concretely:
+1.A streaming simulator replays traffic/log records at a controlled rate (e.g., 10–50
+records/second) to imitate a live IoT environment feed.
+2.Records are queued (Redis Streams/Celery) and processed one at a time rather
+than in large batches.
+3.Models remain loaded in memory, so verdicts return in milliseconds, not seconds.
+4.The heavier explanation computation (SHAP/GNNExplainer) runs asynchronously
+in the background and is pushed to the dashboard via WebSocket the moment
+it’s ready — so detection is instantaneous even though full explanation follows a
+few seconds later.
+7
+5.Measured metrics (records/second, ingestion-to-verdict latency, ingestion-to-
+explanation latency) are reported as concrete evidence of real-time capability,
+rather than an unproven claim.
+8
+6. System Architecture
+Figure 1: SentinelX System Architecture
+Architecture flow:
+1.IoT network traffic and device behavior logs enter the system as two separate
+data streams.
+2.The FastAPI backend routes each stream to the correct engine — network data to
+the CNN-LSTM engine, device behavior data to the GNN engine.
+3.Each engine returns a verdict and confidence score immediately.
+4.The explainability layer (SHAP, LIME, and GNNExplainer for the malware engine)
+generates explanations asynchronously.
+5.The perturbation Trust Validator checks each explanation’s reliability and pro-
+duces a Trust Score.
+6.All results are stored in PostgreSQL and streamed live to the React dashboard over
+WebSocket.
+9
+7. Dual-Core Engine Details
+7.1 Engine A — Network / Distributed Attack Engine (CNN-LSTM)
+•Purpose: detect distributed, traffic-based attacks (DDoS, port scanning, botnet
+communication) across the IoT network
+•Architecture: Convolutional layers extract spatial patterns from network flow
+features; LSTM layers model temporal sequence patterns across time windows;
+dense + sigmoid/softmax output layer for classification
+•Input data: network flow features (packet size, connection duration, protocol
+type, flow statistics) from datasets such as NSL-KDD, CICIDS2017, and IoT-specific
+traffic datasets (e.g., CICIoT2023, Bot-IoT)
+•Output: Normal / Attack classification, with attack sub-type where available (DoS,
+DDoS, Probe, etc.)
+7.2 Engine B — Malware / Device Behavior Engine (Graph Neural Net-
+work)
+•Purpose: detect individual device compromise by analyzing the behavior of soft-
+ware/processes running on a device
+•Architecture: Raw API/process call sequences are embedded (BERT-based
+embeddings), clustered into semantic states, and converted into a transition-
+probability graph; a Graph Convolutional Network (GCN) or Graph Isomorphism
+Network (GIN) then classifies the resulting graph
+•Input data: API call sequence logs (e.g., from sandboxed device firmware/process
+traces or public malware API-call datasets)
+•Output: Benign / Malicious classification for the device’s observed behavior
+7.3 Why Two Engines Instead of One
+A single model cannot effectively represent both structured tabular network data and
+sequential/relational behavioral data — attempting to force both into one architecture
+would compromise accuracy on both fronts. Running two purpose-built engines behind
+a shared explainability and dashboard layer allows each engine to be optimized for its
+specific data type while still presenting a unified, correlated view of threats to the
+analyst.
+10
+8. Role of LIME and SHAP in SentinelX
+Both XAI techniques are applied to both engines’ predictions, giving the analyst two
+independent perspectives on every verdict:
+8.1 SHAP (SHapley Additive exPlanations)
+•Grounded in cooperative game theory (Shapley values); calculates each feature’s
+exact contribution to a prediction relative to the average prediction
+•Provides theoretically consistent, globally comparable feature importance
+— the same feature’s SHAP value can be compared meaningfully across different
+predictions
+•Used in SentinelX to generate the primary feature-contribution visualization
+(bar/force plot) shown on the Explanation screen
+•Computationally heavier — run asynchronously via the Celery task queue rather
+than blocking the real-time verdict
+8.2 LIME (Local Interpretable Model-Agnostic Explanations)
+•Builds a simple, interpretable surrogate model (e.g., linear model) around the lo-
+calneighborhood of one specific prediction by perturbing the input and observing
+how the output changes
+•Faster to compute than SHAP, and often more intuitive for non-expert users to
+read
+•Used in SentinelX as a second, independent check alongside SHAP — the dash-
+board shows a SHAP–LIME agreement indicator, and disagreement between the
+two flags cases that may need deeper analyst review
+8.3 Why Both, Not Just One
+Prior work (Gaspar et al., 2024) found that LIME and SHAP can produce different local
+explanations for the same instance, and that users trust the two methods differently
+depending on their technical background. Using both — rather than committing to
+a single method — gives SentinelX’s analysts cross-validated evidence and lets the
+system’s own perturbation-based Trust Score quantify how much either explanation
+should actually be trusted, addressing a gap neither method resolves on its own.
+11
+9. Methodology
+The project follows a structured, six-phase methodology:
+Phase 1 — Data Collection & Preprocessing Acquire IoT/network traffic datasets
+(NSL-KDD, CICIDS2017, or IoT-specific equivalents) and API-call-sequence/malware be-
+havior datasets. Clean, normalize, and encode network features; tokenize and embed
+API call sequences using BERT; cluster API calls into semantic states.
+Phase 2 — Model Design and Training Train the CNN-LSTM network engine on
+labeled traffic data (Normal vs. Attack, with sub-categories). Construct transition-
+probability graphs from clustered API call sequences and train a GCN/GIN malware
+engine on labeled behavior graphs (Benign vs. Malicious). Use free GPU resources
+(Google Colab/Kaggle) for training.
+Phase 3 — Explainability Integration Integrate SHAP and LIME explainers for both
+engines’ outputs. Integrate GNNExplainer specifically for the graph-based malware
+engine to identify influential nodes/subgraphs.
+Phase 4 — Explanation Validation Implement the perturbation-based Trust Valida-
+tor: automatically remove/replace the top important features/nodes identified by each
+explanation method, re-run inference, and measure the resulting prediction flip rate
+to generate a Trust Score for every explanation.
+Phase 5 — Full-Stack Application Development Build the FastAPI backend (au-
+thentication, inference orchestration, async task handling via Celery/Redis) and the
+React frontend (dashboard, prediction forms, explanation panels, history, reporting).
+Integrate WebSocket-based live updates for real-time monitoring.
+Phase 6 — Evaluation and Deployment Evaluate both engines using standard
+metrics (Accuracy, Precision, Recall, F1, FPR, AUC-ROC) against benchmark literature.
+Evaluate explanation quality via perturbation-based fidelity and (optionally) a short
+human-evaluation survey. Containerize with Docker and deploy locally (and optionally
+to free-tier cloud hosting) for demonstration.
+12
+10. End-to-End Workflow
+1.Ingestion — IoT network traffic or device behavior logs enter the system, either
+uploaded manually or via the simulated real-time streaming feed.
+2.Preprocessing — data is transformed using the same pipeline used at training
+time (feature scaling/encoding for network data; BERT embedding + clustering +
+graph construction for behavior data).
+3.Inference — the appropriate engine (CNN-LSTM or GNN) produces a verdict and
+confidence score, returned to the dashboard within milliseconds.
+4.Explanation Generation (async) — SHAP, LIME, and (for malware) GNNEx-
+plainer run as background tasks, producing feature/graph-level explanations.
+5.Trust Validation — the perturbation validator tests the explanation’s reliability
+and computes a Trust Score.
+6.Live Dashboard Update — the verdict, explanation, and trust score are pushed
+to the analyst’s dashboard over WebSocket as soon as each stage completes.
+7.Analyst Review — the analyst reviews the case, optionally adds notes, marks it
+reviewed, and exports a PDF/CSV incident report.
+8.Audit & Feedback — every prediction, explanation, and trust score is perma-
+nently logged; analyst-confirmed labels can optionally feed future model retrain-
+ing.
+13
+11. Technology Stack
+Layer T echnology Purpose
+Frontend React (Vite) + TypeScript +
+T ailwindCSSDashboard, forms,
+visualizations
+Frontend visualization Recharts, D3.js /
+vis-network.jsCharts, interactive graph
+rendering
+Backend / API FastAPI (Python) REST endpoints, async
+orchestration
+T ask Queue Celery + Redis Async explanation jobs,
+streaming ingestion
+ML — Network Engine T ensorFlow / Keras
+(CNN-LSTM)Network flow classification
+ML — Malware Engine PyT orch + PyT orch
+Geometric (GCN/GIN) +
+HuggingFace Transformers
+(BERT)API-call graph
+classification
+Explainability shap ,lime ,
+torch_geometric.explain.GNNExplainerExplanation generation
+Database PostgreSQL (+ optional
+MongoDB)Users, predictions,
+explanations, trust scores
+Auth JWT (python-jose, passlib) Stateless authentication
+Containerization Docker + docker-compose Local development and
+demo deployment
+Hosting (optional) Vercel, Render/Railway,
+Supabase, UpstashFree-tier live cloud demo
+All components are free/open-source, making the entire system buildable and demon-
+strable at zero cost.
+14
+12. Dashboard Structure
+The dashboard is the primary interface through which an analyst monitors, investi-
+gates, and reports on detected threats. Its structure is illustrated below.
+Figure 2: SentinelX Dashboard Wireframe
+Structure breakdown: -Top Navbar — branding, primary navigation (Dashboard,
+Predict, Explain, History, Reports, Models, Admin), alerts bell, and user profile - Left
+Sidebar — quick access to Dashboard, Network Engine, Malware Engine, History, Re-
+ports, Models, and Settings - KPI Cards Row — at-a-glance metrics: total predictions
+today, malicious detections, average trust score, current model accuracy - Detections
+Trend Chart — time-series view of network vs. malware alerts over the past 7 days -
+Live Real-Time Feed Panel — highlights the streaming/near-real-time nature of the
+system, auto-updating via WebSocket - Recent Alerts Table — sortable/filterable list
+of the latest predictions with engine type, verdict, confidence, trust score, and a direct
+link into the full Explanation screen for each case
+15
+13. Future Scope
+1.Federated learning across multiple simulated households/organizations,
+enabling collaborative model improvement without sharing raw device data.
+2.LLM-assisted explanation summarization , converting raw SHAP/LIME/GNNExplainer
+output into plain-English incident narratives for non-technical household users.
+3.Multi-modal incident correlation , linking a malware alert on one device with
+a subsequent network-level DDoS alert into a single correlated incident timeline.
+4.Adversarial robustness testing , evaluating and hardening both engines
+against crafted evasion attempts targeting either the network or behavior
+models.
+5.Continual learning and drift detection , automatically flagging when incom-
+ing traffic/behavior patterns diverge from training data and triggering retraining
+alerts.
+6.Expanded protocol and device coverage , including encrypted IoT traffic anal-
+ysis and firmware-level behavioral monitoring.
+7.Mobile companion app , giving household users push notifications and a simpli-
+fied verdict view without needing the full analyst dashboard.
+16
+14. Applications in the Real World
+•Smart home security monitoring — protecting consumer IoT devices (cam-
+eras, hubs, sensors) from both individual compromise and botnet recruitment.
+•Managed Security Service Providers (MSSPs) — offering transparent, ex-
+plainable IoT threat detection as a service to multiple client households or small
+businesses.
+•ISPs and router/gateway vendors — embedding SentinelX-style detection into
+home routers or gateway devices to flag compromised devices before they par-
+ticipate in larger attacks.
+•Smart building and campus IoT deployments — extending the same dual-
+engine approach to larger-scale connected environments (offices, university cam-
+puses, apartment complexes).
+•Regulatory and compliance contexts — supporting emerging requirements
+(e.g., NIST AI risk frameworks) for explainable, auditable automated security de-
+cisions.
+•Academic and training use — as a teaching platform demonstrating both ap-
+plied deep learning for security and explainable AI validation methodology to-
+gether.
+17
+15. Impact
+•Improves trust and adoption of AI-based security tools by replacing unex-
+plained verdicts with validated, human-readable reasoning.
+•Reduces alert fatigue for analysts (and eventually household users) through a
+low false-positive design target and a trust-scoring mechanism that helps priori-
+tize which alerts need attention.
+•Closes the loop between explainability research and operational tooling ,
+showing that techniques like SHAP, LIME, and GNNExplainer can be integrated into
+a real, near-real-time, deployable system — not just offline notebooks.
+•Provides an affordable, transparent alternative to expensive proprietary
+IoT/network security tools, particularly relevant for smaller organizations, house-
+holds, and educational use.
+•Demonstrates a reusable trust-validation methodology (perturbation-
+based explanation testing) that could extend to explainability problems beyond
+cybersecurity entirely.
+18
+16. Summary
+SentinelX is a dual-core, explainable AI platform that detects both individual IoT de-
+vice compromise and distributed network-level attacks (such as botnet-driven DDoS)
+within smart home and consumer IoT environments. Its Network Engine (CNN-
+LSTM) monitors traffic for distributed attack patterns, while its Malware/Behavior
+Engine (Graph Neural Network) monitors individual device behavior for signs of
+compromise. Every verdict from either engine is explained using SHAP andLIME , with
+GNNExplainer providing additional graph-level insight for the malware engine — and,
+uniquely, every explanation is automatically stress-tested through a perturbation-
+based Trust Score , ensuring analysts receive not just an explanation, but a validated
+one.
+Delivered as a complete full-stack application (React, FastAPI, PostgreSQL, Docker) with
+near-real-time streaming inference and a live analyst dashboard, SentinelX moves be-
+yond the offline, single-method, single-domain limitations of prior academic work —
+while remaining fully buildable on free and open-source technology. Grounded in real-
+world attack patterns (IoT botnets), backed by 2024–2026 peer-reviewed research, and
+designed with clear scope, feasibility, and future extensibility, SentinelX represents
+both a strong final-year academic project and a credible early-stage prototype for a
+genuinely useful, transparent cybersecurity product.
+19
