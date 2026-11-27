@@ -28,6 +28,8 @@ import {
   TelemetryStreamPacket,
 } from './types';
 import { UserAccount } from './types/auth';
+import { authService } from './services/authService';
+import { apiService } from './services/apiService';
 import { runEngineAInference, runEngineBInference, SCENARIO_PRESETS } from './utils/engineSimulators';
 
 export default function App() {
@@ -62,8 +64,7 @@ export default function App() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('neuroshield_user');
-    localStorage.removeItem('neuroshield_token');
+    authService.logout();
     setCurrentUser(null);
   };
 
@@ -73,16 +74,19 @@ export default function App() {
     const pollInterval = setInterval(async () => {
       try {
         const res = await fetch('/api/telemetry/live');
-        const data = await res.json();
-        if (data.packets && data.packets.length > 0) {
-          setTelemetryStream((prev) => {
-            const existingIds = new Set(prev.map((p) => p.id));
-            const newPackets = data.packets.filter((p: any) => !existingIds.has(p.id));
-            if (newPackets.length > 0) {
-              return [...newPackets, ...prev].slice(0, 50);
-            }
-            return prev;
-          });
+        const contentType = res.headers.get('content-type') || '';
+        if (res.ok && contentType.includes('application/json')) {
+          const data = await res.json();
+          if (data.packets && data.packets.length > 0) {
+            setTelemetryStream((prev) => {
+              const existingIds = new Set(prev.map((p) => p.id));
+              const newPackets = data.packets.filter((p: any) => !existingIds.has(p.id));
+              if (newPackets.length > 0) {
+                return [...newPackets, ...prev].slice(0, 50);
+              }
+              return prev;
+            });
+          }
         }
       } catch {
         // Silent catch for background ingestion polling
@@ -193,12 +197,7 @@ export default function App() {
   // Handle Live Attack Injection Trigger
   const handleTriggerAttack = async (attackType: string) => {
     try {
-      const response = await fetch('/api/simulate-attack', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ attackType }),
-      });
-      const data = await response.json();
+      const data = await apiService.simulateAttack(attackType);
 
       if (data.injectedPacket) {
         setTelemetryStream((prev) => [data.injectedPacket, ...prev.slice(0, 39)]);

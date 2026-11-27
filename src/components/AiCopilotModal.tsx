@@ -13,6 +13,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { CorrelatedIncident } from '../types';
+import { apiService } from '../services/apiService';
 
 interface AiCopilotModalProps {
   isOpen: boolean;
@@ -49,13 +50,8 @@ export const AiCopilotModal: React.FC<AiCopilotModalProps> = ({
   const fetchIncidentSummary = async () => {
     setIsLoadingBriefing(true);
     try {
-      const res = await fetch('/api/gemini/summarize-incident', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ incident }),
-      });
-      const data = await res.json();
-      setBriefing(data.summary || 'Incident summary generated.');
+      const summary = await apiService.getIncidentSummary(incident);
+      setBriefing(summary);
     } catch (err) {
       setBriefing(`### Incident Briefing: ${incident.title}\n\n* Threat Stage: Critical IT-to-OT lateral pivot observed.\n* Dual-Core XAI: Engine A (Port Entropy: 4.88) & Engine B (API Injection Motif) validated with 92.5% Trust Score.\n* Forecast: OT Process Disruption (76% prob within 5 mins).\n* Recommended Action: Immediate VLAN isolation of Moxa Gateway.`);
     } finally {
@@ -77,17 +73,12 @@ export const AiCopilotModal: React.FC<AiCopilotModalProps> = ({
     setIsSendingChat(true);
 
     try {
-      const res = await fetch('/api/gemini/analyst-chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: q, incidentContext: incident }),
-      });
-      const data = await res.json();
+      const reply = await apiService.sendAnalystChat(q, incident);
       setMessages((prev) => [
         ...prev,
         {
           sender: 'ai',
-          text: data.reply || 'Analysis completed.',
+          text: reply,
           time: new Date().toLocaleTimeString(),
         },
       ]);

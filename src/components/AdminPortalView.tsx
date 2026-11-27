@@ -16,6 +16,8 @@ import {
   Cpu,
 } from 'lucide-react';
 import { UserAccount } from '../types/auth';
+import { authService } from '../services/authService';
+import { apiService } from '../services/apiService';
 
 export const AdminPortalView: React.FC = () => {
   const [users, setUsers] = useState<UserAccount[]>([]);
@@ -34,11 +36,8 @@ export const AdminPortalView: React.FC = () => {
   const fetchUsers = async () => {
     setIsLoadingUsers(true);
     try {
-      const response = await fetch('/api/auth/users');
-      const data = await response.json();
-      if (data.users) {
-        setUsers(data.users);
-      }
+      const userList = await authService.getUsers();
+      setUsers(userList);
     } catch (e) {
       console.error('Failed to fetch users:', e);
     } finally {
@@ -48,8 +47,7 @@ export const AdminPortalView: React.FC = () => {
 
   const fetchHealth = async () => {
     try {
-      const response = await fetch('/api/health');
-      const data = await response.json();
+      const data = await apiService.getSystemHealth();
       setSystemHealth(data);
     } catch (e) {
       console.error('Failed to fetch health:', e);

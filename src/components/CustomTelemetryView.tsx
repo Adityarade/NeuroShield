@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { EngineAResult, EngineBResult } from '../types';
 import { runEngineAInference, runEngineBInference } from '../utils/engineSimulators';
+import { apiService } from '../services/apiService';
 
 export const CustomTelemetryView: React.FC = () => {
   const [activeSubTab, setActiveSubTab] = useState<'real-world-attacks' | 'live-host' | 'pcap-csv'>('real-world-attacks');
@@ -70,12 +71,7 @@ export const CustomTelemetryView: React.FC = () => {
     setIsInjectingAttack(true);
     setAttackResult(null);
     try {
-      const response = await fetch('/api/simulate-attack', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ attackType: type }),
-      });
-      const data = await response.json();
+      const data = await apiService.simulateAttack(type);
       setAttackResult(data);
     } catch (e: any) {
       console.error('Failed to inject attack:', e);
@@ -84,12 +80,11 @@ export const CustomTelemetryView: React.FC = () => {
     }
   };
 
-  // Harvest Real Host Network Traffic (via PowerShell on server)
+  // Harvest Real Host Network Traffic (via PowerShell on server or client interface)
   const handleFetchHostTraffic = async () => {
     setIsHarvestingHost(true);
     try {
-      const response = await fetch('/api/host/live-traffic');
-      const data = await response.json();
+      const data = await apiService.getHostTraffic();
       setHostTrafficData(data);
     } catch (e: any) {
       console.error('Failed to harvest host telemetry:', e);
@@ -98,12 +93,11 @@ export const CustomTelemetryView: React.FC = () => {
     }
   };
 
-  // Harvest Real Host Windows Processes (via PowerShell on server)
+  // Harvest Real Host Windows Processes (via PowerShell on server or client interface)
   const handleScanHostProcesses = async () => {
     setIsScanningProcesses(true);
     try {
-      const response = await fetch('/api/host/process-tree');
-      const data = await response.json();
+      const data = await apiService.getHostProcesses();
       setHostProcessData(data);
     } catch (e: any) {
       console.error('Failed to scan host processes:', e);

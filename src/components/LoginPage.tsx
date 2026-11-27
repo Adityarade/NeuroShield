@@ -18,6 +18,7 @@ import {
   Network,
 } from 'lucide-react';
 import { UserAccount, UserRole } from '../types/auth';
+import { authService } from '../services/authService';
 
 interface LoginPageProps {
   onLoginSuccess: (user: UserAccount, token: string) => void;
@@ -48,42 +49,29 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
     try {
       if (isRegisterMode) {
-        const response = await fetch('/api/auth/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            username: userToSubmit,
-            password: passToSubmit,
-            fullName,
-            email,
-            role,
-          }),
-        });
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error || 'Registration failed');
+        if (!fullName.trim() || !email.trim()) {
+          throw new Error('Please enter both your full name and corporate email address.');
         }
+
+        const data = await authService.register({
+          username: userToSubmit,
+          password: passToSubmit,
+          fullName,
+          email,
+          role,
+        });
+
         setSuccessMessage('Registration successful! Launching console...');
         setTimeout(() => {
           onLoginSuccess(data.user, data.token);
-        }, 600);
+        }, 500);
       } else {
-        const response = await fetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            username: userToSubmit,
-            password: passToSubmit,
-          }),
-        });
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error || 'Invalid credentials');
-        }
+        const data = await authService.login(userToSubmit, passToSubmit);
+
         setSuccessMessage('Authentication verified! Loading Dual-Core telemetry...');
         setTimeout(() => {
           onLoginSuccess(data.user, data.token);
-        }, 500);
+        }, 400);
       }
     } catch (err: any) {
       setErrorMessage(err.message || 'An error occurred during authentication.');
