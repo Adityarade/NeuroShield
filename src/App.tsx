@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
+import { LoginPage } from './components/LoginPage';
 import { LiveOperationsView } from './components/LiveOperationsView';
 import { DualCoreEngineView } from './components/DualCoreEngineView';
 import { ExplainabilityTrustLab } from './components/ExplainabilityTrustLab';
@@ -26,10 +27,19 @@ import {
   IndustrialAsset,
   TelemetryStreamPacket,
 } from './types';
+import { UserAccount } from './types/auth';
 import { runEngineAInference, runEngineBInference, SCENARIO_PRESETS } from './utils/engineSimulators';
 
 export default function App() {
-  const [isAdminRoute] = useState<boolean>(() => window.location.pathname.startsWith('/admin'));
+  // Authentication State
+  const [currentUser, setCurrentUser] = useState<UserAccount | null>(() => {
+    try {
+      const saved = localStorage.getItem('neuroshield_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
 
   const [activeTab, setActiveTab] = useState<string>('operations');
   const [isStreaming, setIsStreaming] = useState<boolean>(true);
@@ -45,9 +55,46 @@ export default function App() {
   const [telemetryStream, setTelemetryStream] = useState<TelemetryStreamPacket[]>(SAMPLE_STREAM_PACKETS);
   const [selectedStepIndex, setSelectedStepIndex] = useState<number>(0);
 
-  // Live telemetry packet generator
+  const handleLoginSuccess = (user: UserAccount, token: string) => {
+    localStorage.setItem('neuroshield_user', JSON.stringify(user));
+    localStorage.setItem('neuroshield_token', token);
+    setCurrentUser(user);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('neuroshield_user');
+    localStorage.removeItem('neuroshield_token');
+    setCurrentUser(null);
+  };
+
+  // Poll external ingestion buffer (/api/telemetry/live) for packets sent by Python live streamer or cURL
   useEffect(() => {
-    if (!isStreaming) return;
+    if (!currentUser) return;
+    const pollInterval = setInterval(async () => {
+      try {
+        const res = await fetch('/api/telemetry/live');
+        const data = await res.json();
+        if (data.packets && data.packets.length > 0) {
+          setTelemetryStream((prev) => {
+            const existingIds = new Set(prev.map((p) => p.id));
+            const newPackets = data.packets.filter((p: any) => !existingIds.has(p.id));
+            if (newPackets.length > 0) {
+              return [...newPackets, ...prev].slice(0, 50);
+            }
+            return prev;
+          });
+        }
+      } catch {
+        // Silent catch for background ingestion polling
+      }
+    }, 2500);
+
+    return () => clearInterval(pollInterval);
+  }, [currentUser]);
+
+  // Live telemetry packet generator (Continuous synthetic flow)
+  useEffect(() => {
+    if (!isStreaming || !currentUser) return;
 
     const intervalMs = Math.max(800, 2400 / streamSpeed);
     const timer = setInterval(() => {
@@ -97,7 +144,7 @@ export default function App() {
     }, intervalMs);
 
     return () => clearInterval(timer);
-  }, [isStreaming, streamSpeed]);
+  }, [isStreaming, streamSpeed, currentUser]);
 
   // Handle Scenario Switch
   const handleSelectScenario = (scenarioId: string) => {
@@ -143,6 +190,48 @@ export default function App() {
     }
   };
 
+  // Handle Live Attack Injection Trigger
+  const handleTriggerAttack = async (attackType: string) => {
+    try {
+      const response = await fetch('/api/simulate-attack', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ attackType }),
+      });
+      const data = await response.json();
+
+      if (data.injectedPacket) {
+        setTelemetryStream((prev) => [data.injectedPacket, ...prev.slice(0, 39)]);
+      }
+
+      if (data.attackDetails) {
+        const details = data.attackDetails;
+        setIncident((prev) => ({
+          ...prev,
+          title: `[LIVE ATTACK INJECTED] ${details.name}`,
+          overallSeverity: 'Critical',
+          compositeRiskScore: 97,
+          status: 'Active Investigation',
+        }));
+
+        if (attackType === 'wustl_modbus_tamper') {
+          const modbusA = runEngineAInference(details.injectedFeatures, 'Command Injection');
+          setEngineA(modbusA);
+        } else if (attackType === 'mimikatz_injection') {
+          const gnnB = runEngineBInference(details.injectedApiSequence || ['VirtualAllocEx', 'WriteProcessMemory']);
+          setEngineB(gnnB);
+        } else {
+          const ddosA = runEngineAInference(details.injectedFeatures, 'DDoS');
+          setEngineA(ddosA);
+        }
+
+        setActiveTab('operations');
+      }
+    } catch (e) {
+      console.error('Error triggering live attack:', e);
+    }
+  };
+
   // Handle Containment Action Execution
   const handleExecuteContainment = (actionId: string) => {
     setIncident((prev) => ({
@@ -163,23 +252,9 @@ export default function App() {
     );
   };
 
-  if (isAdminRoute) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
-        {/* Minimal top bar for Admin to go back */}
-        <div className="bg-slate-900 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
-          <div className="font-bold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-cyan-300">
-            NeuroShield Admin
-          </div>
-          <a href="/" className="text-cyan-400 hover:text-cyan-300 text-sm font-semibold transition-colors">
-            &larr; Back to SOC Operations
-          </a>
-        </div>
-        <main className="flex-1 w-full max-w-[1920px] mx-auto py-6 flex flex-col">
-          <AdminPortalView />
-        </main>
-      </div>
-    );
+  // If user is not authenticated, render Login Page
+  if (!currentUser) {
+    return <LoginPage onLoginSuccess={handleLoginSuccess} />;
   }
 
   return (
@@ -196,6 +271,9 @@ export default function App() {
         onSelectScenario={handleSelectScenario}
         onOpenAiCopilot={() => setIsAiCopilotOpen(true)}
         activeThreatCount={incident.overallSeverity === 'Critical' ? 4 : incident.overallSeverity === 'High' ? 2 : 0}
+        currentUser={currentUser}
+        onLogout={handleLogout}
+        onTriggerAttack={handleTriggerAttack}
       />
 
       {/* Main Content Area */}
@@ -242,6 +320,8 @@ export default function App() {
         {activeTab === 'research' && <ResearchEvaluationView />}
 
         {activeTab === 'custom-test' && <CustomTelemetryView />}
+
+        {activeTab === 'admin-portal' && <AdminPortalView />}
       </main>
 
       {/* Gemini AI Copilot Modal */}
@@ -258,7 +338,7 @@ export default function App() {
             <strong>NeuroShield</strong> &copy; 2026 — Explainable Dual-Core AI Platform for IIoT & Smart Manufacturing Security
           </span>
           <span className="text-[11px] font-mono text-slate-600">
-            CNN-LSTM (Engine A) + GNN/GIN GraphShield (Engine B) + Perturbation Trust Scoring
+            Authenticated Operator: {currentUser.fullName} ({currentUser.role})
           </span>
         </div>
       </footer>
