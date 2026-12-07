@@ -122,27 +122,27 @@ export const DualCoreEngineView: React.FC<DualCoreEngineViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* ENGINE A: Network / Distributed Attack Engine */}
         <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-xl overflow-hidden flex flex-col justify-between">
-          <div className="p-5 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="w-9 h-9 rounded-lg bg-cyan-950 border border-cyan-800 flex items-center justify-center text-cyan-300 font-bold">
+          <div className="p-5 border-b border-slate-800 bg-slate-950/60 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div className="flex items-start space-x-3 min-w-0">
+              <div className="w-9 h-9 rounded-lg bg-cyan-950 border border-cyan-800 flex items-center justify-center text-cyan-300 font-bold shrink-0">
                 A
               </div>
-              <div>
-                <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold text-slate-100 flex flex-wrap items-center gap-2">
                   <span>Engine A: CNN-LSTM Network Threat Engine</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800 whitespace-nowrap shrink-0">
                     Bot-IoT / WUSTL-IIoT
                   </span>
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-400 mt-0.5">
                   Target: DDoS, Port Scans, Botnet C2, IT-to-OT Probes
                 </p>
               </div>
             </div>
 
-            <div className="text-right">
+            <div className="sm:text-right shrink-0">
               <span
-                className={`px-2.5 py-1 rounded text-xs font-bold uppercase ${
+                className={`inline-flex items-center px-2.5 py-1 rounded text-xs font-bold uppercase whitespace-nowrap ${
                   engineA.verdict === 'Attack'
                     ? 'bg-rose-950 text-rose-300 border border-rose-800'
                     : 'bg-emerald-950 text-emerald-300 border border-emerald-800'
@@ -150,7 +150,7 @@ export const DualCoreEngineView: React.FC<DualCoreEngineViewProps> = ({
               >
                 {engineA.verdict}: {engineA.attackType}
               </span>
-              <div className="text-[11px] font-mono text-slate-400 mt-1">
+              <div className="text-[11px] font-mono text-slate-400 mt-1 whitespace-nowrap">
                 Confidence: {(engineA.confidence * 100).toFixed(0)}%
               </div>
             </div>
@@ -271,27 +271,27 @@ export const DualCoreEngineView: React.FC<DualCoreEngineViewProps> = ({
 
         {/* ENGINE B: Device / Malware Behavior Engine */}
         <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-xl overflow-hidden flex flex-col justify-between">
-          <div className="p-5 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="w-9 h-9 rounded-lg bg-indigo-950 border border-indigo-800 flex items-center justify-center text-indigo-300 font-bold">
+          <div className="p-5 border-b border-slate-800 bg-slate-950/60 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div className="flex items-start space-x-3 min-w-0">
+              <div className="w-9 h-9 rounded-lg bg-indigo-950 border border-indigo-800 flex items-center justify-center text-indigo-300 font-bold shrink-0">
                 B
               </div>
-              <div>
-                <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold text-slate-100 flex flex-wrap items-center gap-2">
                   <span>Engine B: GraphShield GNN Device Malware Engine</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-950 text-indigo-400 border border-indigo-800">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-950 text-indigo-400 border border-indigo-800 whitespace-nowrap shrink-0">
                     BERT + GIN Markov
                   </span>
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-400 mt-0.5">
                   Target: Process Injection, Registry Persistence, PLC Firmware Tampering
                 </p>
               </div>
             </div>
 
-            <div className="text-right">
+            <div className="sm:text-right shrink-0">
               <span
-                className={`px-2.5 py-1 rounded text-xs font-bold uppercase ${
+                className={`inline-flex items-center px-2.5 py-1 rounded text-xs font-bold uppercase whitespace-nowrap ${
                   engineB.verdict === 'Malicious'
                     ? 'bg-rose-950 text-rose-300 border border-rose-800'
                     : 'bg-emerald-950 text-emerald-300 border border-emerald-800'
@@ -299,7 +299,7 @@ export const DualCoreEngineView: React.FC<DualCoreEngineViewProps> = ({
               >
                 {engineB.verdict}: {engineB.malwareType}
               </span>
-              <div className="text-[11px] font-mono text-slate-400 mt-1">
+              <div className="text-[11px] font-mono text-slate-400 mt-1 whitespace-nowrap">
                 Confidence: {(engineB.confidence * 100).toFixed(0)}%
               </div>
             </div>

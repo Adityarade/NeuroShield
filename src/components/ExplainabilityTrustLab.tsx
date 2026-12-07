@@ -207,9 +207,9 @@ export const ExplainabilityTrustLab: React.FC<ExplainabilityTrustLabProps> = ({
           <div className="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl shadow-lg p-5">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
+                <h3 className="text-sm font-bold text-slate-100 flex flex-wrap items-center gap-2">
                   <span>Engine A: SHAP vs LIME Feature Importance</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800 whitespace-nowrap shrink-0">
                     Base Value: {engineA.shapBaseValue} &rarr; Prediction: {engineA.shapPredictionValue}
                   </span>
                 </h3>
@@ -219,12 +219,12 @@ export const ExplainabilityTrustLab: React.FC<ExplainabilityTrustLabProps> = ({
               </div>
             </div>
 
-            <div className="h-64 w-full">
+            <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={shapLimeComparisonData} layout="vertical" margin={{ left: 80, right: 30 }}>
+                <BarChart data={shapLimeComparisonData} layout="vertical" margin={{ top: 8, left: 10, right: 24, bottom: 8 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
                   <XAxis type="number" stroke="#94a3b8" tick={{ fontSize: 11 }} domain={[0, 0.45]} />
-                  <YAxis type="category" dataKey="name" stroke="#94a3b8" tick={{ fontSize: 11 }} />
+                  <YAxis type="category" dataKey="name" width={185} stroke="#94a3b8" tick={{ fontSize: 11, fill: '#cbd5e1' }} />
                   <Tooltip
                     contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '8px', fontSize: '12px' }}
                   />
@@ -253,12 +253,12 @@ export const ExplainabilityTrustLab: React.FC<ExplainabilityTrustLabProps> = ({
           {/* Interactive Perturbation Sandbox */}
           <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-lg p-5 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <h3 className="text-sm font-bold text-slate-100 flex items-center gap-1.5">
-                  <Sliders className="w-4 h-4 text-cyan-400" />
-                  Perturbation Testing Sandbox
+                  <Sliders className="w-4 h-4 text-cyan-400 shrink-0" />
+                  <span>Perturbation Testing Sandbox</span>
                 </h3>
-                <span className="text-[10px] uppercase font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
+                <span className="text-[10px] uppercase font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800 whitespace-nowrap shrink-0">
                   Novel Research Layer
                 </span>
               </div>
@@ -416,12 +416,12 @@ export const ExplainabilityTrustLab: React.FC<ExplainabilityTrustLabProps> = ({
           {/* Engine B Perturbation Testing */}
           <div className="bg-slate-900 border border-slate-800 rounded-xl shadow-lg p-5 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <h3 className="text-sm font-bold text-slate-100 flex items-center gap-1.5">
-                  <Sliders className="w-4 h-4 text-indigo-400" />
-                  Sub-Graph Node Perturbation
+                  <Sliders className="w-4 h-4 text-indigo-400 shrink-0" />
+                  <span>Sub-Graph Node Perturbation</span>
                 </h3>
-                <span className="text-[10px] uppercase font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
+                <span className="text-[10px] uppercase font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800 whitespace-nowrap shrink-0">
                   GNN Robustness
                 </span>
               </div>

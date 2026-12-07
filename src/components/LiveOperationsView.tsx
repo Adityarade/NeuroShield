@@ -117,11 +117,11 @@ export const LiveOperationsView: React.FC<LiveOperationsViewProps> = ({
               <ShieldAlert className="w-6 h-6 animate-bounce" />
             </div>
             <div>
-              <div className="flex items-center space-x-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-extrabold text-sm uppercase tracking-widest text-rose-300">
                   CRITICAL DEFCON 1 BREACH ALERT
                 </span>
-                <span className="text-[10px] bg-rose-900 px-2 py-0.5 rounded-full text-white font-mono">
+                <span className="text-[10px] bg-rose-900 px-2 py-0.5 rounded-full text-white font-mono whitespace-nowrap shrink-0">
                   Purdue Level 3 &rarr; Level 1 Boundary Crossed
                 </span>
               </div>
@@ -131,13 +131,13 @@ export const LiveOperationsView: React.FC<LiveOperationsViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={handleDeploySoarPlaybook}
               disabled={isExecutingSoar}
-              className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-rose-600/30 transition active:scale-95 disabled:opacity-50"
+              className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white rounded-xl text-xs font-bold shadow-lg shadow-rose-600/30 transition active:scale-95 disabled:opacity-50 whitespace-nowrap shrink-0"
             >
-              <Zap className={`w-4 h-4 ${isExecutingSoar ? 'animate-spin' : ''}`} />
+              <Zap className={`w-4 h-4 shrink-0 ${isExecutingSoar ? 'animate-spin' : ''}`} />
               <span>{isExecutingSoar ? 'Executing SOAR Playbook...' : 'Deploy Autonomous Containment'}</span>
             </button>
           </div>
@@ -375,9 +375,9 @@ export const LiveOperationsView: React.FC<LiveOperationsViewProps> = ({
           <button
             onClick={handleDeploySoarPlaybook}
             disabled={isExecutingSoar}
-            className="flex items-center space-x-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold transition shadow-md shadow-emerald-600/20 active:scale-95 disabled:opacity-50"
+            className="flex items-center space-x-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold transition shadow-md shadow-emerald-600/20 active:scale-95 disabled:opacity-50 whitespace-nowrap shrink-0"
           >
-            <Play className={`w-3.5 h-3.5 ${isExecutingSoar ? 'animate-spin' : ''}`} />
+            <Play className={`w-3.5 h-3.5 shrink-0 ${isExecutingSoar ? 'animate-spin' : ''}`} />
             <span>{isExecutingSoar ? 'Deploying Playbook...' : soarCompleted ? 'Re-Deploy SOAR Sequence' : 'Run Autonomous SOAR Playbook'}</span>
           </button>
         </div>
@@ -456,20 +456,20 @@ export const LiveOperationsView: React.FC<LiveOperationsViewProps> = ({
             </h2>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2 shrink-0">
             <button
               onClick={onOpenAiCopilot}
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-blue-600/20 text-blue-300 border border-blue-500/40 hover:bg-blue-600/30 text-xs font-semibold transition shadow-sm"
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-blue-600/20 text-blue-300 border border-blue-500/40 hover:bg-blue-600/30 text-xs font-semibold transition shadow-sm whitespace-nowrap shrink-0"
             >
-              <Sparkles className="w-3.5 h-3.5 text-blue-300" />
+              <Sparkles className="w-3.5 h-3.5 text-blue-300 shrink-0" />
               <span>Generate AI Briefing</span>
             </button>
             <button
               onClick={onNavigateToAttackChain}
-              className="flex items-center space-x-1 px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 text-xs font-medium transition"
+              className="flex items-center space-x-1 px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 text-xs font-medium transition whitespace-nowrap shrink-0"
             >
               <span>Full Attack Chain</span>
-              <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             </button>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   X,
   Award,
@@ -12,6 +12,8 @@ import {
   Share2,
   FileText,
   Binary,
+  HelpCircle,
+  Database,
 } from 'lucide-react';
 import { CorrelatedIncident } from '../types';
 
@@ -26,6 +28,7 @@ export const ProjectDossierModal: React.FC<ProjectDossierModalProps> = ({
   onClose,
   incident,
 }) => {
+  const [activeSection, setActiveSection] = useState<'DOSSIER' | 'VIVA_GUIDE'>('VIVA_GUIDE');
   if (!isOpen) return null;
 
   const handlePrint = () => {
@@ -36,30 +39,30 @@ export const ProjectDossierModal: React.FC<ProjectDossierModalProps> = ({
     <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       <div className="bg-slate-900 border border-cyan-500/30 rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden my-auto hud-border-cyan">
         {/* Header Bar */}
-        <div className="p-4 sm:p-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <div className="p-4 sm:p-5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-cyan-950 border border-cyan-700/60 rounded-xl text-cyan-400">
+            <div className="p-2 bg-cyan-950 border border-cyan-700/60 rounded-xl text-cyan-400 shrink-0">
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center space-x-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs uppercase font-bold tracking-widest text-cyan-400">
                   BE Final Year Capstone Project (Stage 2 Review Dossier)
                 </span>
-                <span className="text-[10px] bg-purple-950 text-purple-300 px-1.5 py-0.5 rounded border border-purple-800">
+                <span className="text-[10px] bg-purple-950 text-purple-300 px-1.5 py-0.5 rounded border border-purple-800 whitespace-nowrap">
                   IEEE Compliant
                 </span>
               </div>
               <h2 className="text-lg font-bold text-slate-100">
-                NeuroShield™ Technical Defense Documentation
+                NeuroShield™ Technical Dossier &amp; Viva Concept Guide
               </h2>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2 shrink-0">
             <button
               onClick={handlePrint}
-              className="flex items-center space-x-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold border border-slate-700 transition"
+              className="flex items-center space-x-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold border border-slate-700 transition whitespace-nowrap"
             >
               <Printer className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Print / Save as PDF</span>
@@ -73,9 +76,91 @@ export const ProjectDossierModal: React.FC<ProjectDossierModalProps> = ({
           </div>
         </div>
 
+        {/* Tab Switcher inside Modal */}
+        <div className="px-6 pt-3 bg-slate-950/60 border-b border-slate-800 flex items-center gap-2">
+          <button
+            onClick={() => setActiveSection('VIVA_GUIDE')}
+            className={`px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 flex items-center gap-1.5 transition whitespace-nowrap ${
+              activeSection === 'VIVA_GUIDE'
+                ? 'border-cyan-400 text-cyan-300 bg-slate-900/80'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            <span>Dashboard &amp; Viva Guide (Plain English)</span>
+          </button>
+          <button
+            onClick={() => setActiveSection('DOSSIER')}
+            className={`px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 flex items-center gap-1.5 transition whitespace-nowrap ${
+              activeSection === 'DOSSIER'
+                ? 'border-purple-400 text-purple-300 bg-slate-900/80'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Academic Equations &amp; Benchmarks</span>
+          </button>
+        </div>
+
         {/* Dossier Body */}
-        <div className="p-6 max-h-[75vh] overflow-y-auto space-y-6 text-slate-300 text-xs leading-relaxed font-sans scrollbar-thin">
-          {/* Title and Metadata */}
+        <div className="p-6 max-h-[70vh] overflow-y-auto space-y-6 text-slate-300 text-xs leading-relaxed font-sans scrollbar-thin">
+          {activeSection === 'VIVA_GUIDE' ? (
+            <div className="space-y-5">
+              <div className="p-4 rounded-xl bg-cyan-950/30 border border-cyan-800/60">
+                <h3 className="text-sm font-bold text-cyan-300 mb-1">What Problem Does NeuroShield Solve?</h3>
+                <p className="text-slate-300">
+                  Smart factories connect office computers (<strong>IT</strong>) to factory machines like Siemens PLCs and turbines (<strong>OT</strong>). Hackers can enter via an office phishing email, infect an intermediate gateway, and send dangerous commands to physical machinery (like Stuxnet or Triton). Traditional tools only inspect either network traffic OR device behavior separately, and AI alerts don&apos;t explain <em>why</em>. <strong>NeuroShield detects both together, explains why, checks if the explanation is trustworthy, and predicts the next attack move before factory damage occurs.</strong>
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 space-y-1.5">
+                  <div className="font-bold text-cyan-400 flex items-center gap-1.5">
+                    <Cpu className="w-4 h-4" /> Engine A (CNN-LSTM Network Engine)
+                  </div>
+                  <p className="text-slate-400">
+                    Watches <strong>network traffic</strong> (Port Entropy, Byte Rate, Flow Duration, Modbus FC 0x05 coil writes). CNN finds spatial anomalies across features; LSTM tracks attack bursts over time (DDoS, Port Scans, Modbus tampering).
+                  </p>
+                </div>
+                <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 space-y-1.5">
+                  <div className="font-bold text-indigo-400 flex items-center gap-1.5">
+                    <Share2 className="w-4 h-4" /> Engine B (GraphShield GIN GNN Engine)
+                  </div>
+                  <p className="text-slate-400">
+                    Watches <strong>software process behavior</strong> via OS API-call sequences (e.g., <code className="text-rose-300">VirtualAllocEx &rarr; WriteProcessMemory &rarr; CreateRemoteThread</code>). Turns sequences into a Markov transition graph and classifies malware behavior.
+                  </p>
+                </div>
+                <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 space-y-1.5">
+                  <div className="font-bold text-emerald-400 flex items-center gap-1.5">
+                    <Layers className="w-4 h-4" /> XAI + Perturbation Trust Score
+                  </div>
+                  <p className="text-slate-400">
+                    <strong>SHAP</strong> &amp; <strong>LIME</strong> show which features caused the alert; <strong>GNNExplainer</strong> highlights malicious API chains. Our novel <strong>Perturbation Trust Score</strong> removes those top features and re-tests: if the verdict flips to Normal (e.g., 91%), it proves the explanation truly caused the decision.
+                  </p>
+                </div>
+                <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 space-y-1.5">
+                  <div className="font-bold text-amber-400 flex items-center gap-1.5">
+                    <Database className="w-4 h-4" /> Datasets &amp; Prototype Note
+                  </div>
+                  <p className="text-slate-400">
+                    Modeled on <strong>Bot-IoT</strong> (DDoS/Recon), <strong>WUSTL-IIoT-2021</strong> (SCADA Modbus), <strong>UNSW-NB15</strong>, and <strong>GraphShield API traces</strong>. <em>Implementation note:</em> Live host telemetry uses real Windows TCP/Process inspection + <code className="text-cyan-300">live_streamer.py</code>, while Dual-Core scoring currently runs deterministic TypeScript simulation rules in <code className="text-cyan-300">engineSimulators.ts</code>.
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
+                <h4 className="font-bold text-slate-100 uppercase tracking-wider text-[11px]">Key Dashboard Terms Quick Reference</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                  <div><strong className="text-cyan-300">Purdue Model (L0–L4):</strong> Factory security zones from Corporate IT (L4/L3) down to PLCs (L1) and physical valves/motors (L0).</div>
+                  <div><strong className="text-cyan-300">Modbus/TCP (Port 502) &amp; FC 0x05:</strong> Industrial PLC protocol. Function Code 0x05 forces a physical coil ON/OFF.</div>
+                  <div><strong className="text-cyan-300">DPI Hex Dump:</strong> Deep Packet Inspection decoding raw frame bytes into human-readable Modbus/S7Comm commands.</div>
+                  <div><strong className="text-cyan-300">SOAR Playbook:</strong> Automated 4-step containment (VLAN isolate, kill malicious PID, PLC Read-Only keylock, SHA-256 log).</div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* Title and Metadata */}
           <div className="text-center pb-5 border-b border-slate-800 space-y-2">
             <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
               NEUROSHIELD: An Explainable Dual-Core AI Architecture for Intrusion Detection & Predictive Threat Modeling in Converged Industrial IoT Environments
@@ -219,6 +304,8 @@ export const ProjectDossierModal: React.FC<ProjectDossierModalProps> = ({
               </div>
             </div>
           </div>
+            </>
+          )}
         </div>
 
         {/* Footer */}
