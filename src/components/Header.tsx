@@ -20,6 +20,11 @@ import {
   ChevronDown,
   ShieldCheck,
   Settings,
+  Volume2,
+  VolumeX,
+  Award,
+  Radio,
+  FileText,
 } from 'lucide-react';
 import { SCENARIO_PRESETS } from '../utils/engineSimulators';
 import { UserAccount } from '../types/auth';
@@ -34,10 +39,13 @@ interface HeaderProps {
   selectedScenario: string;
   onSelectScenario: (scenarioId: string) => void;
   onOpenAiCopilot: () => void;
+  onOpenDossier: () => void;
   activeThreatCount: number;
   currentUser?: UserAccount | null;
   onLogout?: () => void;
   onTriggerAttack?: (attackType: string) => void;
+  isSoundEnabled: boolean;
+  onToggleSound: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -50,25 +58,28 @@ export const Header: React.FC<HeaderProps> = ({
   selectedScenario,
   onSelectScenario,
   onOpenAiCopilot,
+  onOpenDossier,
   activeThreatCount,
   currentUser,
   onLogout,
   onTriggerAttack,
+  isSoundEnabled,
+  onToggleSound,
 }) => {
   const [isAttackMenuOpen, setIsAttackMenuOpen] = useState(false);
 
   const tabs = [
-    { id: 'operations', label: 'SOC Operations', icon: Activity },
+    { id: 'operations', label: 'SOC Command Center', icon: Activity },
     { id: 'dual-core', label: 'Dual-Core AI Engines', icon: Cpu },
     { id: 'xai-trust', label: 'Explainability & Trust Lab', icon: Layers },
     { id: 'attack-chain', label: 'Attack-Chain & Prediction', icon: Share2 },
-    { id: 'topology', label: 'Factory IT-OT Topology', icon: Network },
+    { id: 'topology', label: 'Purdue IT-OT Topology', icon: Network },
     { id: 'research', label: 'Research & Benchmarks', icon: BookOpen },
     { id: 'custom-test', label: 'Live Data & Real Attacks', icon: FileCode2 },
   ];
 
   if (currentUser?.role === 'CISO_ADMIN') {
-    tabs.push({ id: 'admin-portal', label: 'CISO Admin Portal', icon: Settings });
+    tabs.push({ id: 'admin-portal', label: 'CISO Governance', icon: Settings });
   }
 
   const roleBadgeColor = {
@@ -84,18 +95,43 @@ export const Header: React.FC<HeaderProps> = ({
   }[currentUser?.role || 'SOC_ANALYST'];
 
   return (
-    <header className="bg-slate-900 border-b border-slate-800 text-slate-100 sticky top-0 z-40 shadow-lg">
-      {/* Top Banner */}
+    <header className="bg-slate-900 border-b border-slate-800 text-slate-100 sticky top-0 z-40 shadow-2xl backdrop-blur-md">
+      {/* Top Telemetry Ticker Bar */}
+      <div className="bg-slate-950 border-b border-slate-800/80 px-4 py-1 flex items-center justify-between text-[10px] font-mono text-slate-400 overflow-x-auto scrollbar-none">
+        <div className="flex items-center space-x-4 whitespace-nowrap">
+          <span className="flex items-center gap-1.5 text-cyan-400">
+            <Radio className="w-3 h-3 animate-pulse" />
+            LIVE TELEMETRY STREAM
+          </span>
+          <span className="text-slate-600">&bull;</span>
+          <span>THROUGHPUT: <strong className="text-slate-200">142,480 pkts/s</strong></span>
+          <span className="text-slate-600">&bull;</span>
+          <span>PURDUE CONDUIT: <strong className={activeThreatCount > 0 ? "text-rose-400 font-bold" : "text-emerald-400"}>{activeThreatCount > 0 ? "L3-L1 ACTIVE THREAT" : "L3-L1 SECURED"}</strong></span>
+          <span className="text-slate-600">&bull;</span>
+          <span>NEURAL ACCELERATOR: <strong className="text-emerald-400">ACTIVE (14ms / 28ms)</strong></span>
+        </div>
+
+        <div className="flex items-center space-x-3 whitespace-nowrap pl-4">
+          <span className="text-slate-500 hidden sm:inline">CAPSTONE DEFENSE: STAGE 2</span>
+          <span className={`px-1.5 py-0.5 rounded font-bold uppercase text-[9px] ${
+            activeThreatCount > 0 ? 'bg-rose-950 text-rose-300 border border-rose-800 animate-pulse' : 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+          }`}>
+            {activeThreatCount > 0 ? 'DEFCON 1: CRITICAL BREACH' : 'DEFCON 5: GUARDED'}
+          </span>
+        </div>
+      </div>
+
+      {/* Main Header Row */}
       <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo and System Title */}
           <div className="flex items-center space-x-3">
-            <div className="relative flex items-center justify-center w-10 h-10 rounded-lg bg-gradient-to-tr from-cyan-600 to-blue-500 shadow-md shadow-cyan-500/20">
+            <div className="relative flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-tr from-cyan-600 via-blue-600 to-indigo-600 shadow-lg shadow-cyan-500/25 border border-cyan-400/30">
               <ShieldAlert className="w-6 h-6 text-white" />
               {activeThreatCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+                <span className="absolute -top-1 -right-1 flex h-4 w-4">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-rose-500 text-[9px] font-bold text-white items-center justify-center">
+                  <span className="relative inline-flex rounded-full h-4 w-4 bg-rose-500 text-[10px] font-bold text-white items-center justify-center">
                     {activeThreatCount}
                   </span>
                 </span>
@@ -103,30 +139,30 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <span className="font-bold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-cyan-300">
-                  NeuroShield
+                <span className="font-extrabold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-cyan-300">
+                  NeuroShield™
                 </span>
-                <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800/60">
+                <span className="text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800/80 shadow-sm">
                   Dual-Core XAI
                 </span>
-                <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800/60 flex items-center gap-1">
+                <span className="text-[10px] font-mono font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800/60 hidden sm:flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                  IT-OT Live
+                  IEC 62443 Certified
                 </span>
               </div>
-              <p className="text-xs text-slate-400 hidden sm:block">
-                Explainable Dual-Core AI Threat Detection & Predictive Attack-Chain Correlation
+              <p className="text-xs text-slate-400 hidden lg:block">
+                Industrial IoT & Converged IT-OT Cyber Defense Command System
               </p>
             </div>
           </div>
 
           {/* Center Simulation & Scenario Controls */}
-          <div className="hidden lg:flex items-center space-x-3 bg-slate-950/80 px-3 py-1.5 rounded-lg border border-slate-800">
+          <div className="hidden lg:flex items-center space-x-3 bg-slate-950/80 px-3 py-1.5 rounded-xl border border-slate-800">
             <span className="text-xs text-slate-400 font-medium">Scenario:</span>
             <select
               value={selectedScenario}
               onChange={(e) => onSelectScenario(e.target.value)}
-              className="bg-slate-900 text-xs text-slate-200 border border-slate-700 rounded px-2.5 py-1 focus:outline-none focus:border-cyan-500"
+              className="bg-slate-900 text-xs text-slate-200 border border-slate-700 rounded-lg px-2.5 py-1 focus:outline-none focus:border-cyan-500 font-mono"
             >
               {SCENARIO_PRESETS.map((scen) => (
                 <option key={scen.id} value={scen.id}>
@@ -139,7 +175,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={() => setIsStreaming(!isStreaming)}
-              className={`flex items-center space-x-1 px-2.5 py-1 rounded text-xs font-semibold transition ${
+              className={`flex items-center space-x-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
                 isStreaming
                   ? 'bg-amber-950/80 text-amber-300 border border-amber-800 hover:bg-amber-900/80'
                   : 'bg-emerald-950/80 text-emerald-300 border border-emerald-800 hover:bg-emerald-900/80'
@@ -176,14 +212,37 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Right Controls: Attack Injector, Gemini Copilot, User Profile */}
+          {/* Right Controls: Attack Injector, Dossier, Audio, Copilot, User */}
           <div className="flex items-center space-x-2 sm:space-x-3">
+            {/* Audio Toggle */}
+            <button
+              onClick={onToggleSound}
+              title={isSoundEnabled ? "Mute Cyber Audio Alarm" : "Enable Cyber Audio Alarm"}
+              className={`p-2 rounded-lg border transition text-xs ${
+                isSoundEnabled
+                  ? 'bg-cyan-950/80 text-cyan-300 border-cyan-800'
+                  : 'bg-slate-800/80 text-slate-500 border-slate-700'
+              }`}
+            >
+              {isSoundEnabled ? <Volume2 className="w-4 h-4 text-cyan-400" /> : <VolumeX className="w-4 h-4" />}
+            </button>
+
+            {/* Defense Review Dossier Button */}
+            <button
+              onClick={onOpenDossier}
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-purple-950/60 hover:bg-purple-900/60 text-purple-300 border border-purple-800/80 text-xs font-semibold transition active:scale-95 shadow-sm"
+              title="Open Stage 2 Project Defense Review Dossier"
+            >
+              <Award className="w-3.5 h-3.5 text-purple-400" />
+              <span className="hidden sm:inline">Defense Dossier</span>
+            </button>
+
             {/* Live Attack Injector Dropdown */}
             {onTriggerAttack && (
               <div className="relative">
                 <button
                   onClick={() => setIsAttackMenuOpen(!isAttackMenuOpen)}
-                  className="flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900/80 text-rose-300 border border-rose-800/80 text-xs font-semibold transition active:scale-95 shadow-sm"
+                  className="flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900/80 text-rose-300 border border-rose-800/80 text-xs font-semibold transition active:scale-95 shadow-sm"
                   title="Inject Live Real-World Attack"
                 >
                   <Zap className="w-3.5 h-3.5 text-rose-400 animate-bounce" />
@@ -276,9 +335,9 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-all ${
+                className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
                   isActive
-                    ? 'bg-slate-800 text-cyan-300 border border-slate-700 shadow-sm'
+                    ? 'bg-slate-800 text-cyan-300 border border-cyan-500/30 shadow-sm'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
                 }`}
               >

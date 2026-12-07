@@ -15,6 +15,8 @@ import { ResearchEvaluationView } from './components/ResearchEvaluationView';
 import { CustomTelemetryView } from './components/CustomTelemetryView';
 import { AiCopilotModal } from './components/AiCopilotModal';
 import { AdminPortalView } from './components/AdminPortalView';
+import { ProjectDossierModal } from './components/ProjectDossierModal';
+import { cyberAudio } from './utils/cyberAudio';
 import {
   WORKED_DEMO_INCIDENT,
   INITIAL_INDUSTRIAL_ASSETS,
@@ -48,6 +50,8 @@ export default function App() {
   const [streamSpeed, setStreamSpeed] = useState<number>(1);
   const [selectedScenario, setSelectedScenario] = useState<string>('scen-01');
   const [isAiCopilotOpen, setIsAiCopilotOpen] = useState<boolean>(false);
+  const [isDossierOpen, setIsDossierOpen] = useState<boolean>(false);
+  const [isSoundEnabled, setIsSoundEnabled] = useState<boolean>(true);
 
   // Core application state
   const [incident, setIncident] = useState<CorrelatedIncident>(WORKED_DEMO_INCIDENT);
@@ -197,6 +201,10 @@ export default function App() {
   // Handle Live Attack Injection Trigger
   const handleTriggerAttack = async (attackType: string) => {
     try {
+      if (isSoundEnabled) {
+        cyberAudio.playThreatAlert();
+      }
+
       const data = await apiService.simulateAttack(attackType);
 
       if (data.injectedPacket) {
@@ -269,10 +277,13 @@ export default function App() {
         selectedScenario={selectedScenario}
         onSelectScenario={handleSelectScenario}
         onOpenAiCopilot={() => setIsAiCopilotOpen(true)}
+        onOpenDossier={() => setIsDossierOpen(true)}
         activeThreatCount={incident.overallSeverity === 'Critical' ? 4 : incident.overallSeverity === 'High' ? 2 : 0}
         currentUser={currentUser}
         onLogout={handleLogout}
         onTriggerAttack={handleTriggerAttack}
+        isSoundEnabled={isSoundEnabled}
+        onToggleSound={() => setIsSoundEnabled(!isSoundEnabled)}
       />
 
       {/* Main Content Area */}
@@ -330,14 +341,21 @@ export default function App() {
         incident={incident}
       />
 
+      {/* Stage 2 Defense Dossier Modal */}
+      <ProjectDossierModal
+        isOpen={isDossierOpen}
+        onClose={() => setIsDossierOpen(false)}
+        incident={incident}
+      />
+
       {/* Footer */}
       <footer className="border-t border-slate-900 bg-slate-950 py-4 text-center text-xs text-slate-500">
         <div className="max-w-[1920px] mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>
-            <strong>NeuroShield</strong> &copy; 2026 — Explainable Dual-Core AI Platform for IIoT & Smart Manufacturing Security
+            <strong className="text-slate-300">NeuroShield™</strong> &copy; 2025–2026 &bull; BE Final Year Capstone Project Defense (Stage 2)
           </span>
-          <span className="text-[11px] font-mono text-slate-600">
-            Authenticated Operator: {currentUser.fullName} ({currentUser.role})
+          <span className="text-[11px] font-mono text-cyan-400">
+            Candidate: Aditya Rade &bull; Authenticated: {currentUser.fullName} ({currentUser.role})
           </span>
         </div>
       </footer>

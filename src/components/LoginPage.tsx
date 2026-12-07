@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { UserAccount, UserRole } from '../types/auth';
 import { authService } from '../services/authService';
+import { cyberAudio } from '../utils/cyberAudio';
 
 interface LoginPageProps {
   onLoginSuccess: (user: UserAccount, token: string) => void;
@@ -37,6 +38,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   const [successMessage, setSuccessMessage] = useState('');
 
   const handleQuickLogin = (demoUser: string, demoPass: string) => {
+    cyberAudio.playPacketBlip();
     setUsername(demoUser);
     setPassword(demoPass);
     submitAuth(demoUser, demoPass);
@@ -95,23 +97,29 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
       <div className="relative z-10 w-full max-w-md sm:max-w-lg">
         {/* Header Branding */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-600 to-blue-600 shadow-xl shadow-cyan-500/25 border border-cyan-400/30 mb-3 animate-pulse">
-            <ShieldAlert className="w-8 h-8 text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-600 via-blue-600 to-indigo-600 shadow-2xl shadow-cyan-500/30 border border-cyan-400/40 mb-3 animate-pulse">
+            <ShieldAlert className="w-9 h-9 text-white" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-cyan-300">
-            NeuroShield
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-cyan-300">
+            NeuroShield™
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Explainable Dual-Core AI Platform for IIoT & Smart Factory Cybersecurity
+          <p className="text-xs sm:text-sm text-cyan-400 font-mono font-semibold mt-1">
+            BE Final Year Capstone Defense &bull; Stage 2 Review Portal
           </p>
-          <div className="flex items-center justify-center gap-2 mt-2">
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950/80 text-cyan-400 border border-cyan-800/50">
+          <p className="text-[11px] text-slate-400 mt-0.5">
+            Explainable Dual-Core AI Platform for IIoT & Smart Factory Threat Detection
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-3">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-800/60 shadow-sm">
               CNN-LSTM (Engine A)
             </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-950/80 text-blue-400 border border-blue-800/50">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-950/80 text-blue-300 border border-blue-800/60 shadow-sm">
               GraphShield GNN (Engine B)
             </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-400 border border-emerald-800/50">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-950/80 text-purple-300 border border-purple-800/60 shadow-sm">
+              XAI Perturbation Trust
+            </span>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800/60 shadow-sm">
               IEC 62443 Certified
             </span>
           </div>

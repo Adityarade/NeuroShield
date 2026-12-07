@@ -1,1 +1,80 @@
 @import "tailwindcss";
+
+@layer utilities {
+  /* Futuristic Military/Cyber Grid Background */
+  .cyber-grid {
+    background-size: 36px 36px;
+    background-image: 
+      linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+  }
+
+  .cyber-dots {
+    background-image: radial-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 0);
+    background-size: 24px 24px;
+  }
+
+  /* Radar Sweep Keyframe */
+  @keyframes radar-sweep {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  .animate-radar {
+    animation: radar-sweep 4s linear infinite;
+    transform-origin: center;
+  }
+
+  /* Subtle Scanline Overlay */
+  .scanline {
+    background: linear-gradient(
+      rgba(18, 16, 16, 0) 50%, 
+      rgba(0, 0, 0, 0.25) 50%
+    ), linear-gradient(
+      90deg,
+      rgba(255, 0, 0, 0.03),
+      rgba(0, 255, 0, 0.01),
+      rgba(0, 0, 255, 0.03)
+    );
+    background-size: 100% 3px, 6px 100%;
+  }
+
+  /* Glowing HUD Borders */
+  .hud-border-cyan {
+    border: 1px solid rgba(6, 182, 212, 0.25);
+    box-shadow: 0 0 15px -3px rgba(6, 182, 212, 0.12), inset 0 0 10px -3px rgba(6, 182, 212, 0.06);
+  }
+
+  .hud-border-rose {
+    border: 1px solid rgba(244, 63, 94, 0.4);
+    box-shadow: 0 0 20px -2px rgba(244, 63, 94, 0.25), inset 0 0 12px -3px rgba(244, 63, 94, 0.12);
+  }
+
+  .hud-border-emerald {
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    box-shadow: 0 0 15px -3px rgba(16, 185, 129, 0.12), inset 0 0 10px -3px rgba(16, 185, 129, 0.06);
+  }
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #020617;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0ea5e9;
+}
