@@ -48,7 +48,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     cyberAudio.playPacketBlip();
     setUsername(demoUser);
     setPassword(demoPass);
-    submitAuth(demoUser, demoPass);
+    setErrorMessage('');
   };
 
   const submitAuth = async (userToSubmit = username, passToSubmit = password) => {
