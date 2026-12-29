@@ -111,7 +111,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             NeuroShield™
           </h1>
           <p className="text-xs sm:text-sm text-cyan-400 font-mono font-semibold mt-1">
-            BE Final Year Capstone Defense &bull; Stage 2 Review Portal
+            Industrial Cyber Defense &bull; Dual-Core XAI SOC
           </p>
           <p className="text-[11px] text-slate-400 mt-0.5">
             Explainable Dual-Core AI Platform for IIoT & Smart Factory Threat Detection
@@ -170,7 +170,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
                   <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-                  1-Click Role Presets (For Defense Evaluation)
+                  1-Click Role Presets
                 </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
