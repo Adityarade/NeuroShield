@@ -66,6 +66,13 @@ export default function App() {
   const handleLoginSuccess = (user: UserAccount, token: string) => {
     localStorage.setItem('neuroshield_user', JSON.stringify(user));
     localStorage.setItem('neuroshield_token', token);
+    if (user.role === 'OT_ENGINEER') {
+      setActiveTab('topology');
+    } else if (user.role === 'CISO_ADMIN') {
+      setActiveTab('admin-portal');
+    } else {
+      setActiveTab('operations');
+    }
     setShowLogoSplash(true);
     setCurrentUser(user);
     setTimeout(() => {

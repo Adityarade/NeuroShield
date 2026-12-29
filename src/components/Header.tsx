@@ -66,19 +66,19 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [isAttackMenuOpen, setIsAttackMenuOpen] = useState(false);
 
-  const tabs = [
-    { id: 'operations', label: 'SOC Command Center', icon: Activity },
-    { id: 'dual-core', label: 'Dual-Core AI Engines', icon: Cpu },
-    { id: 'xai-trust', label: 'Explainability & Trust Lab', icon: Layers },
-    { id: 'attack-chain', label: 'Attack-Chain & Prediction', icon: Share2 },
-    { id: 'topology', label: 'Purdue IT-OT Topology', icon: Network },
-    { id: 'research', label: 'Research & Benchmarks', icon: BookOpen },
-    { id: 'custom-test', label: 'Live Data & Real Attacks', icon: FileCode2 },
+  const allTabs = [
+    { id: 'operations', label: 'SOC Command Center', icon: Activity, roles: ['SOC_ANALYST', 'OT_ENGINEER', 'CISO_ADMIN'] },
+    { id: 'dual-core', label: 'Dual-Core AI Engines', icon: Cpu, roles: ['SOC_ANALYST', 'OT_ENGINEER', 'CISO_ADMIN'] },
+    { id: 'xai-trust', label: 'Explainability & Trust Lab', icon: Layers, roles: ['SOC_ANALYST', 'CISO_ADMIN'] },
+    { id: 'attack-chain', label: 'Attack-Chain & Prediction', icon: Share2, roles: ['SOC_ANALYST', 'OT_ENGINEER', 'CISO_ADMIN'] },
+    { id: 'topology', label: 'Purdue IT-OT Topology', icon: Network, roles: ['OT_ENGINEER', 'CISO_ADMIN'] },
+    { id: 'research', label: 'Research & Benchmarks', icon: BookOpen, roles: ['SOC_ANALYST', 'CISO_ADMIN'] },
+    { id: 'custom-test', label: 'Live Data & Real Attacks', icon: FileCode2, roles: ['SOC_ANALYST', 'CISO_ADMIN'] },
+    { id: 'admin-portal', label: 'CISO Governance', icon: Settings, roles: ['CISO_ADMIN'] },
   ];
 
-  if (currentUser?.role === 'CISO_ADMIN') {
-    tabs.push({ id: 'admin-portal', label: 'CISO Governance', icon: Settings });
-  }
+  const userRole = currentUser?.role || 'SOC_ANALYST';
+  const tabs = allTabs.filter((t) => t.roles.includes(userRole));
 
   const roleBadgeColor = {
     SOC_ANALYST: 'bg-cyan-950 text-cyan-300 border-cyan-800',
