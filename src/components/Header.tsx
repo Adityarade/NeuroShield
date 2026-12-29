@@ -39,7 +39,6 @@ interface HeaderProps {
   selectedScenario: string;
   onSelectScenario: (scenarioId: string) => void;
   onOpenAiCopilot: () => void;
-  onOpenDossier: () => void;
   activeThreatCount: number;
   currentUser?: UserAccount | null;
   onLogout?: () => void;
@@ -58,7 +57,6 @@ export const Header: React.FC<HeaderProps> = ({
   selectedScenario,
   onSelectScenario,
   onOpenAiCopilot,
-  onOpenDossier,
   activeThreatCount,
   currentUser,
   onLogout,
@@ -171,16 +169,6 @@ export const Header: React.FC<HeaderProps> = ({
               {isSoundEnabled ? <Volume2 className="w-4 h-4 text-cyan-400" /> : <VolumeX className="w-4 h-4" />}
             </button>
 
-            {/* Defense Review Dossier Button */}
-            <button
-              onClick={onOpenDossier}
-              className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-purple-950/60 hover:bg-purple-900/60 text-purple-300 border border-purple-800/80 text-xs font-semibold transition active:scale-95 shadow-sm whitespace-nowrap shrink-0"
-              title="Open Stage 2 Project Defense Dossier & Viva Glossary"
-            >
-              <Award className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-              <span className="hidden sm:inline">Dossier &amp; Viva Guide</span>
-            </button>
-
             {/* Live Attack Injector Dropdown */}
             {onTriggerAttack && (
               <div className="relative shrink-0">
@@ -216,7 +204,7 @@ export const Header: React.FC<HeaderProps> = ({
                       }}
                       className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800 text-slate-200 hover:text-white transition"
                     >
-                      <div className="font-semibold text-amber-300">WUSTL-IIoT Modbus PLC Tampering</div>
+                      <div className="font-semibold text-amber-300">DataSense 2025 Modbus PLC Tampering</div>
                       <div className="text-[10px] text-slate-400">Unauthorized FC 0x05 write burst</div>
                     </button>
                     <button

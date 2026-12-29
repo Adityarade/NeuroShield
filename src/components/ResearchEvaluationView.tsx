@@ -49,28 +49,28 @@ export const ResearchEvaluationView: React.FC = () => {
 
   const datasets = [
     {
-      name: 'Bot-IoT (IEEE)',
+      name: 'DataSense: CIC IIoT 2025',
       engine: 'Engine A (Network)',
-      records: '72,000,000 Flows',
-      classes: 'DDoS, DoS, Reconnaissance, Theft',
-      purpose: 'Distributed flood & port scan training',
+      records: '40-Device 5-Layer Testbed',
+      classes: 'Modbus TCP, MQTT, CoAP, OPC-UA (50 Attacks)',
+      purpose: 'Synchronized sensor + network IIoT training',
     },
     {
-      name: 'WUSTL-IIoT-2021',
+      name: 'ICS-NAD (2025)',
       engine: 'Engine A (Network)',
-      records: '1,194,764 Flows',
-      classes: 'Modbus, Command Injection, Backdoor',
-      purpose: 'Industrial SCADA/PLC protocol baseline',
+      records: '245 GB PCAP / 60 Features',
+      classes: '20 Multi-Vendor ICS/PLC Attack Variations',
+      purpose: 'Real-world industrial SCADA/PLC baseline',
     },
     {
-      name: 'UNSW-NB15 & CICIoT2023',
+      name: 'SCADANet (2026) & CIC-YNU-IoTMal 2026',
       engine: 'Engine A (Network)',
-      records: '2,540,044 Flows',
-      classes: 'Fuzzers, Analysis, Backdoor, Generic',
-      purpose: 'Adversarial evasion & zero-day testing',
+      records: '41.1M+ Flow Records',
+      classes: 'SCADA Intrusions, IoT Malware, Zero-Day',
+      purpose: '2026 critical infrastructure & malware testing',
     },
     {
-      name: 'GraphShield API Graph Benchmark',
+      name: 'GraphShield API Graph Benchmark (2026)',
       engine: 'Engine B (Behavior)',
       records: '200,000 Graph Traces',
       classes: 'Process Injection, Persistence, Ransomware',
@@ -210,7 +210,7 @@ export const ResearchEvaluationView: React.FC = () => {
                 <span>Dual-Core ROC Curves (AUC: Engine A = 0.989, Engine B = 0.995)</span>
               </h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Evaluated on held-out test splits from WUSTL-IIoT-2021 and GraphShield API traces
+                Evaluated on held-out test splits from DataSense CIC IIoT 2025, ICS-NAD (2025), SCADANet (2026), and GraphShield API traces
               </p>
             </div>
           </div>

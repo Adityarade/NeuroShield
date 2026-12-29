@@ -6,6 +6,8 @@
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { LoginPage } from './components/LoginPage';
+import { HeroLandingPage } from './components/HeroLandingPage';
+import { Shield } from 'lucide-react';
 import { LiveOperationsView } from './components/LiveOperationsView';
 import { DualCoreEngineView } from './components/DualCoreEngineView';
 import { ExplainabilityTrustLab } from './components/ExplainabilityTrustLab';
@@ -15,7 +17,6 @@ import { ResearchEvaluationView } from './components/ResearchEvaluationView';
 import { CustomTelemetryView } from './components/CustomTelemetryView';
 import { AiCopilotModal } from './components/AiCopilotModal';
 import { AdminPortalView } from './components/AdminPortalView';
-import { ProjectDossierModal } from './components/ProjectDossierModal';
 import { cyberAudio } from './utils/cyberAudio';
 import {
   WORKED_DEMO_INCIDENT,
@@ -44,13 +45,14 @@ export default function App() {
       return null;
     }
   });
+  const [authView, setAuthView] = useState<'hero' | 'login' | 'register'>('hero');
+  const [showLogoSplash, setShowLogoSplash] = useState<boolean>(false);
 
   const [activeTab, setActiveTab] = useState<string>('operations');
   const [isStreaming, setIsStreaming] = useState<boolean>(true);
   const [streamSpeed, setStreamSpeed] = useState<number>(1);
   const [selectedScenario, setSelectedScenario] = useState<string>('scen-01');
   const [isAiCopilotOpen, setIsAiCopilotOpen] = useState<boolean>(false);
-  const [isDossierOpen, setIsDossierOpen] = useState<boolean>(false);
   const [isSoundEnabled, setIsSoundEnabled] = useState<boolean>(true);
 
   // Core application state
@@ -64,7 +66,11 @@ export default function App() {
   const handleLoginSuccess = (user: UserAccount, token: string) => {
     localStorage.setItem('neuroshield_user', JSON.stringify(user));
     localStorage.setItem('neuroshield_token', token);
+    setShowLogoSplash(true);
     setCurrentUser(user);
+    setTimeout(() => {
+      setShowLogoSplash(false);
+    }, 1200);
   };
 
   const handleLogout = () => {
@@ -259,9 +265,36 @@ export default function App() {
     );
   };
 
-  // If user is not authenticated, render Login Page
+  // If user is not authenticated, render Hero Landing Page or Login/Register Page
   if (!currentUser) {
-    return <LoginPage onLoginSuccess={handleLoginSuccess} />;
+    if (authView === 'hero') {
+      return <HeroLandingPage onOpenAuth={(mode) => setAuthView(mode)} />;
+    }
+    return (
+      <LoginPage
+        onLoginSuccess={handleLoginSuccess}
+        initialMode={authView}
+        onBack={() => setAuthView('hero')}
+      />
+    );
+  }
+
+  // Animated NeuroShield Logo Splash after Sign In / Sign Up
+  if (showLogoSplash) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-slate-100">
+        <div className="relative flex items-center justify-center mb-6">
+          <div className="absolute w-28 h-28 rounded-full bg-cyan-500/20 animate-ping" />
+          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-2xl shadow-cyan-500/40 animate-pulse">
+            <Shield className="w-10 h-10 text-white" />
+          </div>
+        </div>
+        <h2 className="text-2xl font-extrabold tracking-tight text-white">NeuroShield™</h2>
+        <p className="text-xs text-cyan-400 mt-1.5 tracking-widest uppercase">
+          Initializing Dual-Core XAI SOC...
+        </p>
+      </div>
+    );
   }
 
   return (
@@ -277,7 +310,6 @@ export default function App() {
         selectedScenario={selectedScenario}
         onSelectScenario={handleSelectScenario}
         onOpenAiCopilot={() => setIsAiCopilotOpen(true)}
-        onOpenDossier={() => setIsDossierOpen(true)}
         activeThreatCount={incident.overallSeverity === 'Critical' ? 4 : incident.overallSeverity === 'High' ? 2 : 0}
         currentUser={currentUser}
         onLogout={handleLogout}
@@ -338,13 +370,6 @@ export default function App() {
       <AiCopilotModal
         isOpen={isAiCopilotOpen}
         onClose={() => setIsAiCopilotOpen(false)}
-        incident={incident}
-      />
-
-      {/* Stage 2 Defense Dossier Modal */}
-      <ProjectDossierModal
-        isOpen={isDossierOpen}
-        onClose={() => setIsDossierOpen(false)}
         incident={incident}
       />
 

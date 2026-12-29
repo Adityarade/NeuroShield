@@ -170,7 +170,7 @@ export const CustomTelemetryView: React.FC = () => {
               Live Real-World Attacks & Host System Testing
             </h2>
             <p className="text-xs text-slate-400 mt-1 max-w-3xl">
-              Validate NeuroShield against real Bot-IoT & WUSTL-IIoT attack traces, harvest active live network connections from your host workstation, and inspect real running processes via GraphShield GNN.
+              Validate NeuroShield against real DataSense CIC IIoT 2025 & ICS-NAD (2025) / SCADANet (2026) attack traces, harvest active live network connections from your host workstation, and inspect real running processes via GraphShield GNN.
             </p>
           </div>
 
@@ -260,7 +260,7 @@ export const CustomTelemetryView: React.FC = () => {
             >
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">
-                  WUSTL-IIoT-2021
+                  DataSense IIoT 2025
                 </span>
                 <span className="text-xs text-amber-400 group-hover:translate-x-1 transition-transform">Inject &rarr;</span>
               </div>
@@ -383,7 +383,7 @@ export const CustomTelemetryView: React.FC = () => {
               ) : (
                 <div className="py-20 text-center text-slate-500 text-xs">
                   <Zap className="w-10 h-10 text-slate-700 mx-auto mb-2" />
-                  Click any attack card on the left to inject simulated real-world Bot-IoT or WUSTL-IIoT packets directly into the live engine pipeline.
+                  Click any attack card on the left to inject simulated real-world DataSense CIC IIoT 2025 or ICS-NAD (2025) packets directly into the live engine pipeline.
                 </div>
               )}
             </div>

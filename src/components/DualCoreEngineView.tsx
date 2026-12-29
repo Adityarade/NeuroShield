@@ -131,7 +131,7 @@ export const DualCoreEngineView: React.FC<DualCoreEngineViewProps> = ({
                 <h3 className="text-sm font-bold text-slate-100 flex flex-wrap items-center gap-2">
                   <span>Engine A: CNN-LSTM Network Threat Engine</span>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800 whitespace-nowrap shrink-0">
-                    Bot-IoT / WUSTL-IIoT
+                    DataSense IIoT 2025 / ICS-NAD 2025
                   </span>
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">

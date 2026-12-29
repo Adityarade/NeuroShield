@@ -43,8 +43,8 @@ export const apiService = {
 
     if (attackType === 'wustl_modbus_tamper') {
       attackDetails = {
-        name: 'WUSTL-IIoT-2021 Modbus Force Multiple Coils (FC 0x05 / 0x0F)',
-        datasetReference: 'WUSTL-IIoT-2021 SCADA Testbed',
+        name: 'DataSense CIC IIoT 2025 Modbus Force Multiple Coils (FC 0x05 / 0x0F)',
+        datasetReference: 'DataSense CIC IIoT 2025 & ICS-NAD SCADA Testbed',
         targetEngine: 'Engine A (Network) + Dual-Core Correlator',
         targetDevice: 'Siemens S7-1500 PLC (192.168.10.101:502)',
         mitreTechnique: 'T0855: Unauthorized Command Message',

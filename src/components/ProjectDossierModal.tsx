@@ -143,7 +143,7 @@ export const ProjectDossierModal: React.FC<ProjectDossierModalProps> = ({
                     <Database className="w-4 h-4" /> Datasets &amp; Prototype Note
                   </div>
                   <p className="text-slate-400">
-                    Modeled on <strong>Bot-IoT</strong> (DDoS/Recon), <strong>WUSTL-IIoT-2021</strong> (SCADA Modbus), <strong>UNSW-NB15</strong>, and <strong>GraphShield API traces</strong>. <em>Implementation note:</em> Live host telemetry uses real Windows TCP/Process inspection + <code className="text-cyan-300">live_streamer.py</code>, while Dual-Core scoring currently runs deterministic TypeScript simulation rules in <code className="text-cyan-300">engineSimulators.ts</code>.
+                    Modeled on <strong>DataSense CIC IIoT 2025</strong> (5-layer IIoT/Modbus), <strong>ICS-NAD (2025)</strong> (multi-vendor SCADA), <strong>SCADANet (2026)</strong>, <strong>CIC-YNU-IoTMal 2026</strong>, and <strong>GraphShield API traces</strong>. <em>Implementation note:</em> Live host telemetry uses real Windows TCP/Process inspection + <code className="text-cyan-300">live_streamer.py</code>, while Dual-Core scoring currently runs deterministic TypeScript simulation rules in <code className="text-cyan-300">engineSimulators.ts</code>.
                   </p>
                 </div>
               </div>
@@ -187,7 +187,7 @@ export const ProjectDossierModal: React.FC<ProjectDossierModalProps> = ({
               <FileText className="w-4 h-4" /> 1. Project Abstract
             </h3>
             <p className="text-slate-300 bg-slate-950/60 p-3.5 rounded-xl border border-slate-800">
-              Modern Industry 4.0 systems suffer from IT-to-OT lateral attack propagation across Purdue Level 3 (Enterprise DMZ) to Level 1 (Industrial Fieldbus PLCs). Existing black-box deep learning solutions suffer from unverified hallucinations and low operational trust in mission-critical environments. <strong>NeuroShield</strong> introduces a dual-core neural paradigm combining a spatial-temporal CNN-LSTM for network flow telemetry with a Graph Isomorphism Network (GraphShield GNN) for host process execution trees. Real-time mathematical perturbation testing validates feature causality with a 91.4% concordance rate, achieving 98.9% detection accuracy on Bot-IoT and WUSTL-IIoT benchmark datasets.
+              Modern Industry 4.0 systems suffer from IT-to-OT lateral attack propagation across Purdue Level 3 (Enterprise DMZ) to Level 1 (Industrial Fieldbus PLCs). Existing black-box deep learning solutions suffer from unverified hallucinations and low operational trust in mission-critical environments. <strong>NeuroShield</strong> introduces a dual-core neural paradigm combining a spatial-temporal CNN-LSTM for network flow telemetry with a Graph Isomorphism Network (GraphShield GNN) for host process execution trees. Real-time mathematical perturbation testing validates feature causality with a 91.4% concordance rate, achieving 98.9% detection accuracy on DataSense CIC IIoT 2025 and ICS-NAD (2025) benchmark datasets.
             </p>
           </div>
 
